@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'pages/reservation_form_page.dart';
+import 'pages/guest_payment_page.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  // This widget is the root of your application.
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Pioneer',
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: const ReservationFormPage(),
+
+      //  손님 페이지 라우팅 처리
+      onGenerateRoute: (settings) {
+        if (settings.name != null && settings.name!.startsWith('/pay/')) {
+          final id = settings.name!.split('/pay/').last;
+          return MaterialPageRoute(
+            builder: (context) => GuestPaymentPage(reservationId: id),
+          );
+        }
+        return null;
+      },
+    );
+  }
+}
